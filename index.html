@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>劳动演进：时光之旅</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .timeline-container {
+            position: relative;
+            margin: 60px auto;
+            max-width: 1000px;
+        }
+        
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 50px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+        
+        .timeline-point {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #ff7e5f, #feb47b);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .timeline-point.active {
+            transform: scale(1.2);
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            box-shadow: 0 0 20px rgba(0, 114, 255, 0.7);
+        }
+        
+        .timeline-point i {
+            font-size: 1.8rem;
+        }
+        
+        .timeline-label {
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            white-space: nowrap;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+        
+        .content-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            min-height: 400px;
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #ffdd59;
+        }
+        
+        .scene-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .scene-card {
+            width: 280px;
+            height: 320px;
+            perspective: 1000px;
+        }
+        
+        .scene-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+        
+        .scene-card:hover .scene-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .scene-front, .scene-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .scene-front {
+            background: linear-gradient(45deg, #3498db, #8e44ad);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .scene-back {
+            background: rgba(0, 0, 0, 0.8);
+            transform: rotateY(180deg);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .scene-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .scene-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .scene-desc {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .interactive-area {
+            margin-top: 40px;
+            text-align: center;
+        }
+        
+        .interactive-btn {
+            background: linear-gradient(45deg, #ff7e5f, #feb47b);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .interactive-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .timeline {
+                flex-direction: column;
+                align-items: center;
+                gap: 40px;
+            }
+            
+            .timeline::before {
+                display: none;
+            }
+            
+            .scene-card {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>劳动演进：时光之旅</h1>
+            <p class="subtitle">探索劳动从传统农耕到智能时代的演变历程，感受劳动形态的过去、现在与未来</p>
+        </header>
+        
+        <div class="timeline-container">
+            <div class="timeline">
+                <div class="timeline-point active" data-target="past">
+                    <i class="fas fa-seedling"></i>
+                    <div class="timeline-label">过去</div>
+                </div>
+                <div class="timeline-point" data-target="present">
+                    <i class="fas fa-laptop-code"></i>
+                    <div class="timeline-label">现在</div>
+                </div>
+                <div class="timeline-point" data-target="future">
+                    <i class="fas fa-robot"></i>
+                    <div class="timeline-label">未来</div>
+                </div>
+            </div>
+        </div>
+        
+        <section id="past" class="content-section active">
+            <h2 class="section-title">劳动的过去：农耕与手工业时代</h2>
+            <p>在人类文明早期，劳动主要以农业和手工业生产为主。人们依靠体力劳动和简单工具进行生产，劳动强度大但效率有限。</p>
+            
+            <div class="scene-container">
+                <div class="scene-card">
+                    <div class="scene-inner">
+                        <div class="scene-front">
+                            <i class="fas fa-tractor scene-icon"></i>
+                            <h3 class="scene-title">农耕劳动</h3>
+                            <p>点击翻转了解更多</p>
+                        </div>
+                        <div class="scene-back">
+                            <h3 class="scene-title">农耕文明</h3>
+                            <p class="scene-desc">数千年来，农业是人类最主要的生产活动。农民依靠简单农具和牲畜，遵循自然规律进行耕作，形成了丰富的农耕文化。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="scene-card">
+                    <div class="scene-inner">
+                        <div class="scene-front">
+                            <i class="fas fa-hammer scene-icon"></i>
+                            <h3 class="scene-title">手工艺</h3>
+                            <p>点击翻转了解更多</p>
+                        </div>
+                        <div class="scene-back">
+                            <h3 class="scene-title">手工业时代</h3>
+                            <p class="scene-desc">手工艺人凭借世代相传的技艺，制作出精美的工艺品和生活用品。每个地区都形成了独特的工艺传统和特色产品。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="scene-card">
+                    <div class="scene-inner">
+                        <div class="scene-front">
+                            <i class="fas fa-industry scene-icon"></i>
+                            <h3 class="scene-title">工业革命</h3>
+                            <p>点击翻转了解更多</p>
+                        </div>
+                        <div class="scene-back">
+                            <h3 class="scene-title">机械化开端</h3>
+                            <p class="scene-desc">18世纪的工业革命开启了机械化生产时代。蒸汽机的发明和应用极大提高了生产效率，改变了劳动方式和生产关系。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="interactive-area">
+                <button class="interactive-btn" id="past-btn">体验传统农耕</button>
+            </div>
+        </section>
+        
+        <section id="present" class="content-section">
+            <h2 class="section-title">劳动的现在：数字化与自动化时代</h2>
+            <p>进入信息时代，劳动形态发生了深刻变革。数字化、自动化和远程办公成为新常态，知识型劳动日益重要。</p>
+            
+            <div class="scene-container">
+                <div class="scene-card">
+                    <div class="scene-inner">
+                        <div class="scene-front">
+                            <i class="fas fa-desktop scene-icon"></i>
+                            <h3 class="scene-title">数字劳动</h3>
+                            <p>点击翻转了解更多</p>
+                        </div>
+                        <div class="scene-back">
+                            <h3 class="scene-title">信息时代</h3>
+                            <p class="scene-desc">计算机和互联网的普及催生了全新的劳动形式。编程、设计、数据分析等数字技能成为职场重要竞争力。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="scene-card">
+                    <div class="scene-inner">
+                        <div class="scene-front">
+                            <i class="fas fa-network-wired scene-icon"></i>
+                            <h3 class="scene-title">远程办公</h3>
+                            <p>点击翻转了解更多</p>
+                        </div>
+                        <div class="scene-back">
+                            <h3 class="scene-title">工作新形态</h3>
+                            <p class="scene-desc">互联网技术使远程办公成为可能，打破了地理限制。人们可以在任何地点工作，实现了工作与生活的更好平衡。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="scene-card">
+                    <div class="scene-inner">
+                        <div class="scene-front">
+                            <i class="fas fa-cogs scene-icon"></i>
+                            <h3 class="scene-title">智能制造</h3>
+                            <p>点击翻转了解更多</p>
+                        </div>
+                        <div class="scene-back">
+                            <h3 class="scene-title">自动化生产</h3>
+                            <p class="scene-desc">现代工厂广泛应用机器人、物联网和人工智能技术，实现智能化生产。工人角色从体力劳动转向设备监控和维护。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="interactive-area">
+                <button class="interactive-btn" id="present-btn">体验现代办公</button>
+            </div>
+        </section>
+        
+        <section id="future" class="content-section">
+            <h2 class="section-title">劳动的未来：智能化与太空时代</h2>
+            <p>随着科技飞速发展，未来劳动将更加智能化、个性化和全球化。人工智能、太空探索和生物技术将创造全新的劳动领域。</p>
+            
+            <div class="scene-container">
+                <div class="scene-card">
+                    <div class="scene-inner">
+                        <div class="scene-front">
+                            <i class="fas fa-brain scene-icon"></i>
+                            <h3 class="scene-title">AI协作</h3>
+                            <p>点击翻转了解更多</p>
+                        </div>
+                        <div class="scene-back">
+                            <h3 class="scene-title">人机协同</h3>
+                            <p class="scene-desc">未来工作中，人类将与AI形成紧密协作关系。AI处理重复性任务，人类专注于创造性、战略性和情感性工作。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="scene-card">
+                    <div class="scene-inner">
+                        <div class="scene-front">
+                            <i class="fas fa-rocket scene-icon"></i>
+                            <h3 class="scene-title">太空劳动</h3>
+                            <p>点击翻转了解更多</p>
+                        </div>
+                        <div class="scene-back">
+                            <h3 class="scene-title">星际探索</h3>
+                            <p class="scene-desc">随着太空技术的发展，太空采矿、星际旅行和外星基地建设将成为新的劳动领域，开辟人类活动新边疆。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="scene-card">
+                    <div class="scene-inner">
+                        <div class="scene-front">
+                            <i class="fas fa-dna scene-icon"></i>
+                            <h3 class="scene-title">生物科技</h3>
+                            <p>点击翻转了解更多</p>
+                        </div>
+                        <div class="scene-back">
+                            <h3 class="scene-title">生命科学</h3>
+                            <p class="scene-desc">基因编辑、合成生物学等生物技术将创造全新的劳动领域，人类可能直接参与生命的设计和创造过程。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="interactive-area">
+                <button class="interactive-btn" id="future-btn">探索未来工作</button>
+            </div>
+        </section>
+        
+        <footer class="footer">
+            <p>劳动演进：时光之旅 | 探索劳动的过去、现在与未来</p>
+            <p>© 2023 劳动研究展示项目</p>
+        </footer>
+    </div>
+
+    <script>
+        // 时间轴导航
+        const timelinePoints = document.querySelectorAll('.timeline-point');
+        const contentSections = document.querySelectorAll('.content-section');
+        
+        timelinePoints.forEach(point => {
+            point.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                
+                // 更新活动状态
+                timelinePoints.forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+                
+                // 显示对应内容
+                contentSections.forEach(section => {
+                    section.classList.remove('active');
+                    if (section.id === targetId) {
+                        section.classList.add('active');
+                    }
+                });
+            });
+        });
+        
+        // 交互按钮效果
+        const pastBtn = document.getElementById('past-btn');
+        const presentBtn = document.getElementById('present-btn');
+        const futureBtn = document.getElementById('future-btn');
+        
+        pastBtn.addEventListener('click', function() {
+            alert('体验传统农耕：想象你正在使用简单的农具在田间劳作，感受日出而作、日落而息的生活节奏。');
+        });
+        
+        presentBtn.addEventListener('click', function() {
+            alert('体验现代办公：想象你正使用多屏工作站，同时处理邮件、参加视频会议并完成数据分析任务。');
+        });
+        
+        futureBtn.addEventListener('click', function() {
+            alert('探索未来工作：想象你正在太空站通过全息界面操控机器人，进行外星资源勘探和基地建设。');
+        });
+        
+        // 添加卡片悬停效果
+        const sceneCards = document.querySelectorAll('.scene-card');
+        sceneCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>
